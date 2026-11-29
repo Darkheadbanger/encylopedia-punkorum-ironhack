@@ -4,13 +4,13 @@ import { bandsAPI } from "../services/api";
 import type { BandPayload } from "../services/api";
 import { errorMessage } from "../services/errorMessage";
 import { RELEASE_TYPES } from "../types";
-import type { Album, BandFormData, Member, SetBands } from "../types";
+import type { AlbumInterface, BandFormDataInterface, MemberInterface, SetBands } from "../types";
 import "../styles/BandForm.css";
 
 function AddBandForm({ setBands }: { setBands: SetBands }) {
   const navigate = useNavigate();
   
-  const [formData, setFormData] = useState<BandFormData>({
+  const [formData, setFormData] = useState<BandFormDataInterface>({
     name: "",
     image: "",
     country: "",
@@ -26,8 +26,8 @@ function AddBandForm({ setBands }: { setBands: SetBands }) {
     label: ""
   });
 
-  const [albums, setAlbums] = useState<Album[]>([{ title: "", year: "", type: RELEASE_TYPES[0] }]);
-  const [members, setMembers] = useState<Member[]>([{ name: "", instrument: "", period: "" }]);
+  const [albums, setAlbums] = useState<AlbumInterface[]>([{ title: "", year: "", type: RELEASE_TYPES[0] }]);
+  const [members, setMembers] = useState<MemberInterface[]>([{ name: "", instrument: "", period: "" }]);
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (
@@ -39,15 +39,14 @@ function AddBandForm({ setBands }: { setBands: SetBands }) {
     });
   };
 
-  // Never mutate state: build a new object for the edited row instead.
-  // (Same rule as UpdateBandForm, where mutating actually corrupted the bands state.)
-  const albumChange = (indexAlbums: number, categoryName: keyof Album, value: string) => {
+  // Never mutate state: build a new object for the edited row.
+  const albumChange = (indexAlbums: number, categoryName: keyof AlbumInterface, value: string) => {
     setAlbums(albums.map((album, i) =>
       i === indexAlbums ? { ...album, [categoryName]: value } : album
     ));
   };
 
-  const memberChange = (indexMember: number, categoryName: keyof Member, value: string) => {
+  const memberChange = (indexMember: number, categoryName: keyof MemberInterface, value: string) => {
     setMembers(members.map((member, i) =>
       i === indexMember ? { ...member, [categoryName]: value } : member
     ));
@@ -80,8 +79,7 @@ function AddBandForm({ setBands }: { setBands: SetBands }) {
     }
     setError(null);
 
-    // No id and no source here: the server owns both. A band created through this
-    // form is "manual" by definition.
+    // No id and no source: the server sets them.
     const bandToAdd: BandPayload = {
       ...formData,
       // trim() removes the space in "punk, hardcore" -> ["punk", "hardcore"]
@@ -95,7 +93,7 @@ function AddBandForm({ setBands }: { setBands: SetBands }) {
 
     bandsAPI.create(bandToAdd)
       .then((response) => {
-        // Use what the server stored, not what we sent: the id is its decision
+        // Use what the server stored (with its id), not what we sent
         setBands((existedBands) => [response.data, ...existedBands]);
         navigate("/bands");
       })

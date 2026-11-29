@@ -5,7 +5,7 @@
 // regional scenes, fusions, fan tags, platform tags. Giving all of them a card
 // would bury the ones that matter under three hundred that do not.
 
-export interface Genre {
+export interface GenreInterface {
   name: string;
   years: string;
   origin: string;
@@ -13,15 +13,15 @@ export interface Genre {
   bands: string[];
 }
 
-export interface Family {
+export interface FamilyInterface {
   name: string;
   summary: string;
-  genres: Genre[];
+  genres: GenreInterface[];
   /** Labels that belong to the family without deserving a card of their own. */
   related: string[];
 }
 
-export const FAMILIES: Family[] = [
+export const FAMILIES: FamilyInterface[] = [
   {
     name: "Roots & Proto-Punk",
     summary: "Before the word existed — loud, primitive, and hostile to studio polish.",

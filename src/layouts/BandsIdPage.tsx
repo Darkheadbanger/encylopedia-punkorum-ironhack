@@ -1,12 +1,12 @@
 import { useParams } from "react-router-dom";
-import type { Band, SetBands } from "../types";
+import type { BandInterface, SetBands } from "../types";
 import "../styles/BandsList.css";
 import Navbar from "../components/Navbar";
 import LoginPanel from "../pages/Auth/LoginPanel";
 import RandomInfos from "../components/RandomInfos";
 import BandsId from "../components/BandsId";
 
-function BandsIdPage({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
+function BandsIdPage({bands, setBands}: { bands: BandInterface[]; setBands: SetBands }) {
   // The key is what makes going from one band to another a fresh component rather
   // than the same one carrying the previous band's state. Without it, a band whose
   // sleeve failed to load left the NEXT band showing "Photos coming soon" over a

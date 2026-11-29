@@ -1,10 +1,10 @@
-import type { Band } from "../types";
+import type { BandInterface } from "../types";
 import Navbar from "../components/Navbar";
 import LoginPanel from "../pages/Auth/LoginPanel";
 import RandomInfos from "../components/RandomInfos";
 import MainPage from "../components/MainPage";
 
-function HomePage({bands}: { bands: Band[] }) {
+function HomePage({bands}: { bands: BandInterface[] }) {
   return (
     <>
       <div className="header-login-panel">

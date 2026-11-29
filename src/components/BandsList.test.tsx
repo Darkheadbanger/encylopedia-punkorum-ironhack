@@ -1,4 +1,4 @@
-import type { Band } from "../types";
+import type { BandInterface } from "../types";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -6,7 +6,7 @@ import BandsList from "./BandsList";
 import { makeBand, makeIngestedBand } from "../test/fixtures";
 
 // BandsList renders a <tr>, so it must live inside a real table
-const renderRow = (band: Band) =>
+const renderRow = (band: BandInterface) =>
   render(
     <MemoryRouter>
       <table>

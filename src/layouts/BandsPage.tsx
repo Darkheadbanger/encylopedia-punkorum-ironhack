@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Band } from "../types";
+import type { BandInterface } from "../types";
 import Navbar from "../components/Navbar";
 import LoginPanel from "../pages/Auth/LoginPanel";
 import RandomInfos from "../components/RandomInfos";
@@ -9,15 +9,15 @@ import "../styles/BandsPage.css"
 // The four columns, and what each one sorts on. Encyclopaedia Metallum sorts its
 // band lists the same way: one click to sort, a second to reverse.
 const COLUMNS = [
-  { label: "Bands", value: (band: Band) => band.name },
-  { label: "Country", value: (band: Band) => band.country },
-  { label: "Genre", value: (band: Band) => band.genre[0] ?? "" },
-  { label: "Status", value: (band: Band) => band.status },
+  { label: "Bands", value: (band: BandInterface) => band.name },
+  { label: "Country", value: (band: BandInterface) => band.country },
+  { label: "Genre", value: (band: BandInterface) => band.genre[0] ?? "" },
+  { label: "Status", value: (band: BandInterface) => band.status },
 ] as const;
 
 type ColumnLabel = (typeof COLUMNS)[number]["label"];
 
-function BandsPage({bands}: { bands: Band[] }) {
+function BandsPage({bands}: { bands: BandInterface[] }) {
   // No column sorted at first: the API order is newest first, which is useful too.
   const [sortBy, setSortBy] = useState<ColumnLabel | null>(null);
   const [ascending, setAscending] = useState(true);

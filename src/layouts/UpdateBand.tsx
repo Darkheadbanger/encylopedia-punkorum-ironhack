@@ -1,11 +1,11 @@
-import type { Band, SetBands } from "../types";
+import type { BandInterface, SetBands } from "../types";
 import Navbar from "../components/Navbar";
 import LoginPanel from "../pages/Auth/LoginPanel";
 import RandomInfos from "../components/RandomInfos";
 import "../styles/BandForm.css";
 import UpdateBandForm from "../components/UpdateBandForm";
 
-function UpdateBand({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
+function UpdateBand({bands, setBands}: { bands: BandInterface[]; setBands: SetBands }) {
   return (
     <>
       <div className="header-login-panel">

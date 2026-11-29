@@ -1,18 +1,15 @@
-// Who is logged in, for the whole app.
-//
-// The token lives in localStorage so a refresh does not log the visitor out. It is
-// never trusted on its own: on startup we ask the server to validate it, and a token
-// the server refuses is thrown away.
+// Who is logged in, shared with the whole app.
+// The token is kept in localStorage; on startup the server checks it is still valid.
 
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { authAPI } from "../services/api";
-import type { AuthUser } from "../types";
+import type { AuthUserInterface } from "../types";
 
 const TOKEN_KEY = "authToken";
 
-interface AuthValue {
-  user: AuthUser | null;
+interface AuthValueInterface {
+  user: AuthUserInterface | null;
   isLoggedIn: boolean;
   /** True until the stored token has been checked. Routes must wait for it. */
   isLoading: boolean;
@@ -21,7 +18,7 @@ interface AuthValue {
   logout: () => void;
 }
 
-const AuthContext = createContext<AuthValue | null>(null);
+const AuthContext = createContext<AuthValueInterface | null>(null);
 
 /** Turns an axios failure into an Error carrying the server's own message. */
 const toError = (error: unknown, fallback: string) => {
@@ -30,19 +27,11 @@ const toError = (error: unknown, fallback: string) => {
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  // The token is read ONCE, at mount, and both the initial isLoading and the
-  // effect below use that same value.
-  //
-  // Reading it twice is a trap: isLoading starts true because a token was there
-  // at render, then the effect re-reads at commit time, finds it gone — another
-  // tab logged out in between — returns early, and isLoading stays true forever.
-  // The page then shows "Checking your session..." until a reload.
+  const [user, setUser] = useState<AuthUserInterface | null>(null);
+  // Read once: isLoading and the effect below must use the same value.
   const [storedToken] = useState(() => localStorage.getItem(TOKEN_KEY));
 
-  // Loading only while there is a token to check. Starting at true and switching
-  // it off inside the effect meant one extra render with the app held behind a
-  // spinner for a visitor who was never logged in.
+  // Loading only if there is a token to check.
   const [isLoading, setIsLoading] = useState(Boolean(storedToken));
 
   const forget = () => {
@@ -57,18 +46,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    // The same value isLoading was initialised from, so the two can never disagree.
     if (!storedToken) return; // nothing stored, nothing to ask
 
-    // Asking the server who a stored token belongs to is a real side effect — a
-    // network call on mount — not state derived from props. Nothing is set
-    // synchronously: every setState here runs when the request comes back, which
-    // the linter cannot see through loadUser().
+    // A real side effect (a network call); the state is set when the answer comes back.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadUser()
       .catch(forget) // expired, forged, or the account is gone
       .finally(() => setIsLoading(false));
-    // storedToken is read once at mount and never changes: this runs exactly once.
+    // runs once, at mount
   }, [storedToken]);
 
   const login = async (email: string, password: string) => {
@@ -106,12 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// react-refresh wants a file to export components OR other things, never both,
-// because mixing them makes hot reloading fall back to a full page reload. The
-// textbook fix is to move this hook to its own file — but 28 files import it,
-// including every test that mocks "../context/AuthContext", and the only thing
-// gained is a faster refresh while editing this one file. The provider and its
-// hook belong together; the cost of separating them does not pay for itself.
+// The provider and its hook stay in one file on purpose (28 files import it).
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const value = useContext(AuthContext);

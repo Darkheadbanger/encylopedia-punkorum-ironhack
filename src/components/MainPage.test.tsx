@@ -1,11 +1,11 @@
-import type { Band } from "../types";
+import type { BandInterface } from "../types";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import MainPage from "./MainPage";
 import { makeBand, makeIngestedBand } from "../test/fixtures";
 
-const renderMainPage = (bands: Band[]) =>
+const renderMainPage = (bands: BandInterface[]) =>
   render(
     <MemoryRouter>
       <MainPage bands={bands} />

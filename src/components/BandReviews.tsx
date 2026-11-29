@@ -3,15 +3,11 @@ import { Link } from "react-router-dom";
 import { reviewsAPI } from "../services/api";
 import { errorMessage } from "../services/errorMessage";
 import { useAuth } from "../context/AuthContext";
-import type { Review } from "../types";
+import type { ReviewInterface } from "../types";
 import "../styles/Reviews.css";
 
-// What members think of a band, under the band itself.
-//
-// Reading needs no account. Writing needs one. Editing or deleting needs to BE
-// the author — the API answers 403 otherwise, so the buttons only appear on your
-// own review. That rule lives on the server; this file merely stops offering an
-// action that could only fail.
+// The reviews under a band. Edit and Delete appear only on your own review
+// (the server checks it too, with a 403).
 
 const MIN_CONTENT = 10; // must match the Review schema on the backend
 const MAX_RATING = 5;
@@ -26,17 +22,16 @@ const Stars = ({ rating }: { rating: number }) => (
   </span>
 );
 
-const averageOf = (reviews: Review[]) =>
+const averageOf = (reviews: ReviewInterface[]) =>
   reviews.reduce((total, review) => total + review.rating, 0) / reviews.length;
 
 function BandReviews({ bandId }: { bandId: string }) {
   const { isLoggedIn, user } = useAuth();
 
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<ReviewInterface[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // The form doubles as the edit form: editing loads a review into it, and
-  // `editing` is what decides between POST and PUT on submit.
+  // The same form creates (POST) or edits (PUT), depending on `editing`.
   const [editing, setEditing] = useState<string | null>(null);
   const [rating, setRating] = useState(MAX_RATING);
   const [content, setContent] = useState("");
@@ -87,9 +82,8 @@ function BandReviews({ bandId }: { bandId: string }) {
     }
   };
 
-  // Removed from the list only once the server said yes, so a refused deletion
-  // never makes a review disappear from the page.
-  const handleDelete = (review: Review) => {
+  // Removed from the list only after the server confirms.
+  const handleDelete = (review: ReviewInterface) => {
     if (!window.confirm("Delete your review?")) return;
 
     reviewsAPI.delete(review.id)
@@ -103,7 +97,7 @@ function BandReviews({ bandId }: { bandId: string }) {
       });
   };
 
-  const startEditing = (review: Review) => {
+  const startEditing = (review: ReviewInterface) => {
     setEditing(review.id);
     setRating(review.rating);
     setContent(review.content);

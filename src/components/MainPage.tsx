@@ -1,8 +1,8 @@
-import type { Band } from "../types";
+import type { BandInterface } from "../types";
 import "../styles/MainPage.css";
 import { Link } from "react-router-dom";
 
-function MainPage({bands}: { bands: Band[] }) {
+function MainPage({bands}: { bands: BandInterface[] }) {
   return (
     <main className="main-content">
       <section className="main-section-container">

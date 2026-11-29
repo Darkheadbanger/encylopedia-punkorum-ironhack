@@ -12,7 +12,7 @@
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
 import type { JsonBodyType } from "msw";
-import type { Band, Review } from "../types";
+import type { BandInterface, ReviewInterface } from "../types";
 import { makeBand } from "./fixtures";
 import { LOCAL_SERVER_URL } from "../services/api";
 import { httpError } from "../httpError";
@@ -74,7 +74,7 @@ export const captures = (
 };
 
 /** The band and review lists the site reads on startup. */
-export const holds = (bands: Band[], reviews: Review[] = []) =>
+export const holds = (bands: BandInterface[], reviews: ReviewInterface[] = []) =>
   server.use(
     http.get(`${API}/bands`, () => HttpResponse.json(bands)),
     http.get(`${API}/reviews`, () => HttpResponse.json(reviews)),

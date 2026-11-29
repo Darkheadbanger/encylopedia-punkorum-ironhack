@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { reviewsAPI } from "../services/api";
-import type { Band, Review } from "../types";
+import type { BandInterface, ReviewInterface } from "../types";
 import "../styles/Reviews.css";
 
-// Every review on the site, in one place — what the sidebar's "Latest" and
-// "Top Rated" have always pointed at, and never reached.
-//
-// Reading needs no account, like the bands. Writing one happens on the band's own
-// page, where the band is: a review of nothing in particular is not a thing.
+// Every review of the site (/reviews), sorted by date or by rating.
 
 const MAX_RATING = 5;
 
@@ -16,7 +12,7 @@ const SORTS = {
   latest: { label: "Latest", compare: () => 0 }, // the API already sends newest first
   rating: {
     label: "Top Rated",
-    compare: (one: Review, other: Review) => other.rating - one.rating,
+    compare: (one: ReviewInterface, other: ReviewInterface) => other.rating - one.rating,
   },
 } as const;
 
@@ -24,9 +20,9 @@ type Sort = keyof typeof SORTS;
 
 const isSort = (value: string | null): value is Sort => value === "latest" || value === "rating";
 
-function ReviewsList({ bands }: { bands: Band[] }) {
+function ReviewsList({ bands }: { bands: BandInterface[] }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<ReviewInterface[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -43,8 +39,7 @@ function ReviewsList({ bands }: { bands: Band[] }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  // A review carries its band's id, not its name. The bands are already in memory,
-  // so naming them here costs nothing and spares the API a second query.
+  // A review only has its band's id: the name is found in the bands list.
   const bandName = (id: string) => bands.find((band) => band.id === id)?.name;
 
   // [...reviews] because sort() works in place, and this is our own state.
