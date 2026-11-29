@@ -37,7 +37,7 @@ function GenresList() {
           id="genre-filter"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          placeholder="crust, screamo, Sweden, Crass..."
+          placeholder="hardcore, fastcore, crust, d-beat..."
         />
       </div>
 

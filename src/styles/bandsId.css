@@ -84,14 +84,23 @@
   border: 2px solid var(--color-ink);
 }
 
+/* Two columns side by side, whatever the length of the genres. */
 .band-info {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
   width: 100%;
   max-width: 600px;
-  margin: -30px 0 0px 0;
+  padding: var(--space-md) var(--space-lg);
+  align-self: flex-start;
+  background-color: var(--color-panel);
+  border: 2px solid var(--color-border);
+}
+
+.band-info-list {
+  margin: 0;
+  padding-left: var(--space-lg);
+  line-height: 1.6;
 }
 
 .band-info-list li span {
@@ -161,7 +170,7 @@
 
 @media (max-width: 768px) {
   .band-info {
-    margin: 0;
+    grid-template-columns: 1fr;
   }
 }
 

@@ -165,5 +165,14 @@ tbody .band-list-container:hover .not-active {
   background: var(--color-ink);
 }
 
+/* The status cell is a td too: without these, the row rule above paints it ink on ink. */
+tbody .band-list-container:hover .still-active {
+  color: #6ee06e;
+}
+
+tbody .band-list-container:hover .not-active {
+  color: #ff6b6b;
+}
+
 /* The edit and delete controls moved to the band's own page: see .band-action
    in bandsId.css. Nothing here styles them any more. */

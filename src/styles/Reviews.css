@@ -176,6 +176,14 @@
 
 /* --- the whole-site reviews page ----------------------------------------- */
 
+/* Same dark panel as the Help page: text straight on the wallpaper is hard to read */
+.reviews-page {
+  background-color: var(--color-panel);
+  border: 2px solid var(--color-border);
+  padding: var(--space-xl);
+  max-width: 900px;
+}
+
 .reviews-page .reviews-sorts {
   display: flex;
   gap: var(--space-sm);

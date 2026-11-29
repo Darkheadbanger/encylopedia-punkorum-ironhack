@@ -65,7 +65,8 @@
 }
 
 .input-group input,
-.input-group select {
+.input-group select,
+.input-group textarea {
   background-color: var(--color-panel);
   border: 2px solid var(--color-border);
   color: var(--color-text);
@@ -79,8 +80,14 @@
   cursor: pointer;
 }
 
+.input-group textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
 .input-group input:focus,
-.input-group select:focus {
+.input-group select:focus,
+.input-group textarea:focus {
   outline: none;
   border-color: var(--color-accent);
   background-color: var(--color-panel-alt);
@@ -180,12 +187,14 @@
 }
 
 .cancel-btn {
-  background-color: var(--color-border);
+  background-color: var(--color-panel);
   color: var(--color-text);
+  border: 2px solid var(--color-border);
 }
 
 .cancel-btn:hover {
-  background-color: #666;
+  background-color: var(--color-panel-alt);
+  border-color: var(--color-accent);
 }
 
 @media (max-width: 768px) {
