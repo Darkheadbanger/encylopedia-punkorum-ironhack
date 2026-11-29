@@ -147,3 +147,7 @@ export interface ReviewPayload {
   rating: number;
   content: string;
 }
+
+export interface AccountInformationInterface { email: string; password: string; username: string }
+
+export interface credentialsInformationsInterface { email: string; password: string };

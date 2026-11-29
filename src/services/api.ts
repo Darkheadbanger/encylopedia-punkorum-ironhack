@@ -1,5 +1,7 @@
 import axios from 'axios';
-import type { AuthUser, Band, Review, ReviewPayload, UpstreamCandidate } from '../types';
+import type { AuthUser, Band, Review, ReviewPayload, UpstreamCandidate, AccountInformationInterface,
+  credentialsInformationsInterface
+ } from '../types';
 
 /** Where our API lives. Exported so the tests intercept the SAME address this
  *  file builds its URLs from: hard-coding it there made the whole suite fail
@@ -16,9 +18,9 @@ axios.interceptors.request.use((config) => {
 });
 
 export const authAPI = {
-  signup: (account: { email: string; password: string; username: string }) =>
+  signup: (account: AccountInformationInterface) =>
     axios.post<AuthUser>(`${LOCAL_SERVER_URL}/auth/signup`, account),
-  login: (credentials: { email: string; password: string }) =>
+  login: (credentials: credentialsInformationsInterface) =>
     axios.post<{ authToken: string }>(`${LOCAL_SERVER_URL}/auth/login`, credentials),
   /** Asks the server whether the stored token is still valid, and for whom. */
   verify: () => axios.get<AuthUser>(`${LOCAL_SERVER_URL}/auth/verify`),
