@@ -11,12 +11,9 @@ function HelpPage() {
       <section>
         <h3>Where do the bands come from?</h3>
         <p>
-          Every band you see is stored in our own database, and every one of them can be
-          edited or deleted. Some were typed in by the community; others were{" "}
-          <strong>imported from MusicBrainz</strong>, an open music database, through the{" "}
-          <Link to="/search">search page</Link>. An imported band is credited on its own
-          page, but it is ours from then on — nothing is read from MusicBrainz while you
-          browse.
+          Every band you see is stored in our own database and was added by the
+          community. Only the member who added a band, or an admin, can edit or
+          delete it.
         </p>
       </section>
 
@@ -27,17 +24,6 @@ function HelpPage() {
           name is required, but an entry with a country, a formation year and a
           discography is far more useful to everyone. Read the{" "}
           <Link to="/rules">Rules</Link> before submitting.
-        </p>
-      </section>
-
-      <section>
-        <h3>How do I import a band from MusicBrainz?</h3>
-        <p>
-          Type its name in the search box at the top. The{" "}
-          <Link to="/search">search page</Link> shows what we already hold, then what
-          MusicBrainz knows. <strong>Import</strong> copies the band — with its
-          discography and its line-up — into our database, where you can correct it like
-          any other entry. You need an account to import.
         </p>
       </section>
 

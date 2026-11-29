@@ -6,19 +6,15 @@ import BandReviews from "./BandReviews";
 import { bandsAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { DISCOGRAPHY_FILTERS } from "../types";
-import type { Band, DiscographyFilter, SetBands } from "../types";
+import type { BandInterface, DiscographyFilter, SetBands } from "../types";
 
-// This file used to hold two of everything — two album shapes, two member shapes,
-// a MusicBrainz request, a loading state and a pair of type guards — because half
-// the bands came straight from MusicBrainz. They are ingested into our database
-// now, so there is one shape, no request, and nothing to wait for.
 
 const HISTORY_PREVIEW_LENGTH = 400;
 
-function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
+function BandsId({bands, setBands}: { bands: BandInterface[]; setBands: SetBands }) {
   const {bandsId} = useParams();
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
 
   const band = bands.find(band => band.id === bandsId);
 
@@ -26,20 +22,19 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
   const [discographyFilter, setDiscographyFilter] = useState<DiscographyFilter>("Complete");
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  // The Cover Art Archive answers 404 when it has no sleeve for a release, and a
-  // hand-pasted URL can rot. Either way, a broken image icon is worse than none.
+  // A broken image is hidden rather than shown as a broken icon.
   const [imageFailed, setImageFailed] = useState(false);
 
-  // None of the state above survives a move from one band to another: BandsIdPage
-  // keys this component on the route parameter, so React mounts a fresh one. See
-  // the comment there for what carried over before.
+  // BandsIdPage gives this component a key: each band starts with fresh state.
 
   if (!band) {
     return <p>Band not found</p>;
   }
 
-  // The band is deleted on the server first: the list is only updated once the
-  // server said yes, so a refused deletion never makes the band disappear.
+  // Same rule as the server: the author of the band, or an admin.
+  const mayChange = user !== null && (user.role === "admin" || band.createdBy === user.id);
+
+  // The list is updated only after the server confirms the deletion.
   const handleDelete = () => {
     if (!window.confirm(`Delete ${band.name}?`)) return;
 
@@ -76,9 +71,9 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
             <span>{band.name}</span>
           </h2>
 
-          {/* The API answers 401 to a write without a token: showing these to a
-              visitor would only offer an action that cannot work. */}
-          {isLoggedIn ? (
+          {/* Only the member who created the band, or an admin, sees these buttons:
+              the API answers 403 to anyone else. */}
+          {mayChange ? (
             <div className="band-actions">
               <Link to={`/updateBand/${band.id}`} className="band-action is-edit">
                 Edit this band
@@ -91,11 +86,11 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
                 Delete this band
               </button>
             </div>
+          ) : isLoggedIn ? (
+            <p className="band-actions-locked">
+              Only the member who added this band, or an admin, can edit or delete it.
+            </p>
           ) : (
-            // The login form is on every page, in the panel: that is the whole
-            // point of putting it there. So this sentence points AT it rather
-            // than away, and the link says what it actually opens — an account
-            // to create, not a login page, which does not exist.
             <p className="band-actions-locked">
               Log in to edit or delete this band, or{" "}
               <Link to="/signup">create an account</Link>.
@@ -134,8 +129,6 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
                   className="bands-photos"
                   onError={() => setImageFailed(true)}
                 />
-                {/* Credit where it is due, and a hint that this is a sleeve
-                    rather than a photograph of the band. */}
                 {band.image.includes("coverartarchive.org") && (
                   <p className="photo-credit">Sleeve from the Cover Art Archive</p>
                 )}
@@ -145,22 +138,6 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
             )}
         </div>
       </div>
-
-      {/* MusicBrainz data is public domain, but crediting the source is both
-          honest and useful: it says where to go to correct it upstream. */}
-      {band.source === "musicbrainz" && (
-        <p className="band-credit">
-          Imported from{" "}
-          <a
-            href={`https://musicbrainz.org/artist/${band.musicBrainzId}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            MusicBrainz
-          </a>
-          , then stored and edited here.
-        </p>
-      )}
 
       {shownHistory && (
         <section className="band-history">
@@ -262,8 +239,7 @@ function BandsId({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
         )}
       </section>
 
-      {/* Reviews fetch themselves: unlike the band, they are not in the list the
-          app already holds, and they change without the band changing. */}
+      {/* The reviews load themselves: they are not in the bands list. */}
       <BandReviews bandId={band.id} />
     </>
   );

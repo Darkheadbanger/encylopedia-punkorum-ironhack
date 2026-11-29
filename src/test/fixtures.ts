@@ -1,4 +1,4 @@
-import type { Band, Review, UpstreamCandidate } from "../types";
+import type { BandInterface, ReviewInterface } from "../types";
 
 // Fake bands shared by the tests.
 // Functions (not constants) so every test gets a fresh copy it can safely modify.
@@ -7,7 +7,7 @@ import type { Band, Review, UpstreamCandidate } from "../types";
 // backend now, so there is a single shape — and a maker for a band that has been
 // found upstream but not imported yet.
 
-export const makeBand = (overrides: Partial<Band> = {}): Band => ({
+export const makeBand = (overrides: Partial<BandInterface> = {}): BandInterface => ({
   id: "band-1",
   source: "manual",
   name: "Sex Pistols",
@@ -22,13 +22,14 @@ export const makeBand = (overrides: Partial<Band> = {}): Band => ({
   albums: [{ title: "Never Mind the Bollocks", year: "1977", type: "Full-length" }],
   members: [{ name: "Johnny Rotten", instrument: "vocals", period: "1975-1978" }],
   type: "Group",
+  createdBy: "1", // the member the tests sign in as (MEMBER in renderPage)
   ...overrides,
 });
 
 /** A band that was ingested from MusicBrainz — editable all the same.
  *  Its data is what the mapper would really produce: no description, no label,
  *  no image, because MusicBrainz has none of those. */
-export const makeIngestedBand = (overrides: Partial<Band> = {}): Band =>
+export const makeIngestedBand = (overrides: Partial<BandInterface> = {}): BandInterface =>
   makeBand({
     id: "band-2",
     name: "Cro-Mags",
@@ -44,20 +45,15 @@ export const makeIngestedBand = (overrides: Partial<Band> = {}): Band =>
     image: null,
     albums: [{ title: "The Age of Quarrel", year: "1986", type: "Full-length" }],
     members: [{ name: "Harley Flanagan", instrument: "bass", period: "1981-" }],
+    createdBy: undefined, // initial data: only an admin can change it
     ...overrides,
   });
 
-/** A search result: our shape already, with no id because nothing is stored yet. */
-export const makeCandidate = (overrides: Partial<UpstreamCandidate> = {}): UpstreamCandidate => {
-  const { id: unused, ...band } = makeIngestedBand();
-  return { ...band, alreadyImported: false, ...overrides };
-};
-
 /** What the forms send to the API: a band without the fields the server owns. */
 export const makeBandPayload = (
-  overrides: Partial<Band> = {},
-): Omit<Band, "id" | "source" | "musicBrainzId"> => {
-  const { id: unusedId, source: unusedSource, musicBrainzId: unusedMb, ...payload } =
+  overrides: Partial<BandInterface> = {},
+): Omit<BandInterface, "id" | "source" | "musicBrainzId" | "createdBy"> => {
+  const { id: unusedId, source: unusedSource, musicBrainzId: unusedMb, createdBy: unusedAuthor, ...payload } =
     makeBand(overrides);
   return payload;
 };
@@ -65,7 +61,7 @@ export const makeBandPayload = (
 /** A review of band-1, signed by the user that session(true) logs in — so a test
  *  gets the author's own view by default, and someone else's by overriding
  *  `author`. That distinction is the whole point of the model. */
-export const makeReview = (overrides: Partial<Review> = {}): Review => ({
+export const makeReview = (overrides: Partial<ReviewInterface> = {}): ReviewInterface => ({
   id: "review-1",
   content: "Three chords and the truth, still the loudest record of 1977.",
   rating: 5,

@@ -22,15 +22,12 @@ describe("HelpPage", () => {
     renderPage(<HelpPage />);
 
     expect(screen.getByRole("heading", { name: /Where do the bands come from/i })).toBeInTheDocument();
-    expect(screen.getByText(/every one of them can be/i)).toBeInTheDocument();
-    expect(screen.getByText(/nothing is read from MusicBrainz while you/i)).toBeInTheDocument();
+    expect(screen.getByText(/Only the member who added a band, or an admin/i)).toBeInTheDocument();
   });
 
-  it("says how to import a band, and that it needs an account", () => {
+  it("never mentions an import from an external source", () => {
     renderPage(<HelpPage />);
-
-    expect(screen.getByRole("heading", { name: /How do I import a band/i })).toBeInTheDocument();
-    expect(screen.getByText(/You need an account to import/i)).toBeInTheDocument();
+    expect(screen.queryByText(/musicbrainz/i)).not.toBeInTheDocument();
   });
 
   it("links to the rest of the site", () => {

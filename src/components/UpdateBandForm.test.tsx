@@ -1,14 +1,15 @@
-import type { Band, SetBands } from "../types";
+import type { BandInterface, SetBands } from "../types";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import UpdateBandForm from "./UpdateBandForm";
-import { captures } from "../test/server";
+import { captures, refuses } from "../test/server";
+import { httpError } from "../httpError";
 import { makeBand, makeIngestedBand } from "../test/fixtures";
 
 // Fake destination pages let us check where the form navigates
-const renderForm = (bands: Band[], id: string, setBands: SetBands = vi.fn()) =>
+const renderForm = (bands: BandInterface[], id: string, setBands: SetBands = vi.fn()) =>
   render(
     <MemoryRouter initialEntries={[`/updateBand/${id}`]}>
       <Routes>
@@ -79,12 +80,28 @@ describe("UpdateBandForm", () => {
     expect(sent[0]).toEqual(
       expect.not.objectContaining({ id: expect.anything(), source: expect.anything() })
     );
+    expect(sent[0]).not.toHaveProperty("createdBy"); // the author is the server's business too
     expect(await screen.findByText("Details page")).toBeInTheDocument();
     // setBands receives an updater: only the edited band changes
     const other = makeBand({ id: "band-2", name: "Crass" });
     const updated = setBands.mock.calls[0][0]([band, other]);
     expect(updated[0].name).toBe("The Sex Pistols");
     expect(updated[1]).toBe(other);
+  });
+
+  // Someone who opens /updateBand/:id by hand on a band that is not theirs: the
+  // form shows, but the server refuses, and its sentence is what the user reads.
+  it("shows the server's refusal when the band belongs to someone else", async () => {
+    refuses("put", "/bands/band-1", "This band belongs to someone else.", httpError.Forbidden);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const setBands = vi.fn();
+    const user = userEvent.setup();
+    renderForm([makeBand({ createdBy: "someone-else" })], "band-1", setBands);
+
+    await user.click(screen.getByRole("button", { name: "Update Band" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This band belongs to someone else.");
+    expect(setBands).not.toHaveBeenCalled();
   });
 
   it("goes back to the band page on Cancel", async () => {

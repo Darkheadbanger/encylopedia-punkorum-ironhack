@@ -23,7 +23,7 @@ import { expect } from "vitest";
 import { AuthProvider } from "../context/AuthContext";
 import { http, HttpResponse } from "msw";
 import { API, server } from "./server";
-import type { AuthUser } from "../types";
+import type { AuthUserInterface } from "../types";
 
 const TOKEN_KEY = "authToken"; // must match AuthContext
 
@@ -32,14 +32,17 @@ const TOKEN_KEY = "authToken"; // must match AuthContext
 const current = { verified: false, expected: false };
 
 /** The member every logged-in test is signed in as. */
-export const MEMBER: AuthUser = { id: "1", email: "joey@ramones.com", username: "joey" };
+export const MEMBER: AuthUserInterface = { id: "1", email: "joey@ramones.com", username: "joey", role: "member" };
+
+/** An admin, who may change every band. */
+export const ADMIN: AuthUserInterface = { id: "99", email: "admin@punkorum.com", username: "admin", role: "admin" };
 
 /** Puts a real session in place, or clears it.
  *
  *  A logged-in visitor is one with a token the server recognises — so that is
  *  exactly what this sets up: the token in localStorage, and /auth/verify
  *  answering with the member. The provider does the rest for real. */
-export const signedIn = (loggedIn: boolean) => {
+export const signedIn = (loggedIn: boolean, as: AuthUserInterface = MEMBER) => {
   current.verified = false;
   current.expected = loggedIn;
 
@@ -53,7 +56,7 @@ export const signedIn = (loggedIn: boolean) => {
   server.use(
     http.get(`${API}/auth/verify`, () => {
       current.verified = true;
-      return HttpResponse.json(MEMBER);
+      return HttpResponse.json(as);
     })
   );
 };

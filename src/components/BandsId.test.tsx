@@ -1,7 +1,7 @@
-import type { Band, SetBands } from "../types";
+import type { BandInterface, SetBands } from "../types";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AuthProvider } from "../context/AuthContext";
-import { signedIn, settleAuth } from "../test/renderPage";
+import { ADMIN, signedIn, settleAuth } from "../test/renderPage";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -15,7 +15,7 @@ beforeEach(() => signedIn(true));
 
 // BandsId reads :bandsId from the URL, so it needs a real route. /bands is declared
 // too, so the redirect after a deletion can be observed.
-const renderDetails = (bands: Band[], id: string, setBands: SetBands = vi.fn()) =>
+const renderDetails = (bands: BandInterface[], id: string, setBands: SetBands = vi.fn()) =>
   render(
     <MemoryRouter initialEntries={[`/bands/${id}`]}>
       <AuthProvider>
@@ -243,10 +243,10 @@ describe("BandsId — editing and deleting", () => {
 });
 
 
-// What used to be a second, read-only rendering path. An ingested band now goes
-// through exactly the same code as a hand-written one — it only carries a credit.
+// An imported band has no author: it belongs to the admin.
 describe("BandsId — an ingested band", () => {
-  it("can be edited and deleted like any other", async () => {
+  it("can be edited and deleted by an admin", async () => {
+    signedIn(true, ADMIN);
     renderDetails([makeIngestedBand()], "band-2");
 
     await settleAuth();
@@ -256,24 +256,22 @@ describe("BandsId — an ingested band", () => {
     expect(screen.getByRole("button", { name: "Delete this band" })).toBeInTheDocument();
   });
 
-  it("credits MusicBrainz and links back to the source", async () => {
+  it("cannot be edited or deleted by a member", async () => {
     renderDetails([makeIngestedBand()], "band-2");
 
     await settleAuth();
 
-    const credit = screen.getByRole("link", { name: "MusicBrainz" });
-    expect(credit).toHaveAttribute(
-      "href",
-      "https://musicbrainz.org/artist/7a2e6b55-f149-4e74-be6a-30a1b1a3e5ae"
-    );
-    expect(credit).toHaveAttribute("target", "_blank");
+    expect(screen.queryByRole("link", { name: "Edit this band" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete this band" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Only the member who added this band, or an admin/)).toBeInTheDocument();
   });
 
-  it("shows no credit on a band someone typed in", async () => {
-    renderDetails([makeBand()], "band-1");
+  it("never shows where an imported band came from", async () => {
+    renderDetails([makeIngestedBand()], "band-2");
 
     await settleAuth();
-    expect(screen.queryByRole("link", { name: "MusicBrainz" })).not.toBeInTheDocument();
+
+    expect(screen.queryByText(/musicbrainz/i)).not.toBeInTheDocument();
   });
 
   it("shows its discography with no loading step: it is already in our database", async () => {
@@ -318,7 +316,26 @@ describe("BandsId — actions require an account", () => {
       .toHaveAttribute("href", "/signup");
   });
 
-  it("shows both once logged in", async () => {
+  it("hides both from a member who did not create the band", async () => {
+    renderDetails([makeBand({ createdBy: "someone-else" })], "band-1");
+
+    await settleAuth();
+
+    expect(screen.queryByRole("link", { name: "Edit this band" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete this band" })).not.toBeInTheDocument();
+  });
+
+  it("shows both to an admin, whoever created the band", async () => {
+    signedIn(true, ADMIN);
+    renderDetails([makeBand({ createdBy: "someone-else" })], "band-1");
+
+    await settleAuth();
+
+    expect(screen.getByRole("link", { name: "Edit this band" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete this band" })).toBeInTheDocument();
+  });
+
+  it("shows both once logged in as the member who created the band", async () => {
     renderDetails([makeBand()], "band-1");
 
     await settleAuth();

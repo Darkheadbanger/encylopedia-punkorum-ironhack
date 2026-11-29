@@ -4,24 +4,22 @@ import { bandsAPI } from "../services/api";
 import type { BandPayload } from "../services/api";
 import { errorMessage } from "../services/errorMessage";
 import { RELEASE_TYPES } from "../types";
-import type { Album, Band, BandFormData, Member, SetBands } from "../types";
+import type { AlbumInterface, BandInterface, BandFormDataInterface, MemberInterface, SetBands } from "../types";
 import "../styles/BandForm.css";
 
-/** The options a release-type dropdown must offer: the ones we know, plus the
- *  one this release already has when it is not among them. Dropping it would
- *  make the browser show a different type than the one in state. */
+/** Our release types, plus the release's own type if it is not in the list. */
 const releaseTypesFor = (current: string): readonly string[] =>
   current && !(RELEASE_TYPES as readonly string[]).includes(current)
     ? [current, ...RELEASE_TYPES]
     : RELEASE_TYPES;
 
-function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands }) {
+function UpdateBandForm({ bands, setBands }: { bands: BandInterface[]; setBands: SetBands }) {
   const navigate = useNavigate();
   const { updateId } = useParams();
   
   const band = bands.find((band) => band.id === updateId);
 
-  const [formData, setFormData] = useState<BandFormData>(() => {
+  const [formData, setFormData] = useState<BandFormDataInterface>(() => {
     if (band) {
       return {
         name: band.name || "",
@@ -58,8 +56,8 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
   });
 
   // `?? []` guards against a band saved without an albums/members array
-  const [albums, setAlbums] = useState<Album[]>(() => band?.albums ?? []);
-  const [members, setMembers] = useState<Member[]>(() => band?.members ?? []);
+  const [albums, setAlbums] = useState<AlbumInterface[]>(() => band?.albums ?? []);
+  const [members, setMembers] = useState<MemberInterface[]>(() => band?.members ?? []);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -67,9 +65,6 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
     return <p>Band not found</p>;
   }
 
-  // There used to be a refusal here for MusicBrainz bands. Nothing is read from
-  // MusicBrainz any more: an ingested band is stored in our database like any
-  // other, so every band on the site can be edited.
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -80,17 +75,15 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
     });
   };
 
-  // [...albums] copies the array but NOT the objects inside it, so writing
-  // newAlbums[i][key] = value would edit the very object stored in the `bands`
-  // state — and the change would survive "Cancel". map + spread builds a new
-  // object for the edited row and leaves every other one untouched.
-  const albumChange = (indexAlbums: number, categoryName: keyof Album, value: string) => {
+  // Never mutate state: [...albums] copies the array, not the objects inside it,
+  // so map + spread builds a new object for the edited row.
+  const albumChange = (indexAlbums: number, categoryName: keyof AlbumInterface, value: string) => {
     setAlbums(albums.map((album, i) =>
       i === indexAlbums ? { ...album, [categoryName]: value } : album
     ));
   };
 
-  const memberChange = (indexMember: number, categoryName: keyof Member, value: string) => {
+  const memberChange = (indexMember: number, categoryName: keyof MemberInterface, value: string) => {
     setMembers(members.map((member, i) =>
       i === indexMember ? { ...member, [categoryName]: value } : member
     ));
@@ -123,9 +116,8 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
     }
     setError(null);
 
-    // `source` and `musicBrainzId` are deliberately left out: the server keeps the
-    // provenance it already holds and ignores them if sent.
-    const { id, source, musicBrainzId, ...stored } = band;
+    // id, source, musicBrainzId and createdBy are left out: the server owns them.
+    const { id, source, musicBrainzId, createdBy, ...stored } = band;
     const bandToUpdate: BandPayload = {
       ...stored,
       ...formData,
@@ -296,9 +288,6 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
               </div>
             </div>
 
-            {/* These three were held in state and sent back untouched, but had no
-                input here: a history or a label typed when the band was created
-                could never be corrected afterwards. */}
             <div className="input-row">
               <div className="input-group">
                 <label htmlFor="themes">Lyrical themes</label>
@@ -374,11 +363,6 @@ function UpdateBandForm({ bands, setBands }: { bands: Band[]; setBands: SetBands
                         albumChange(index, "type", e.target.value)
                       }
                     >
-                      {/* A band ingested from MusicBrainz can carry a type we do
-                          not list — "Soundtrack", "Interview". Without its own
-                          option the browser showed the first one instead, so the
-                          form displayed a type the release did not have, and one
-                          touch of the dropdown rewrote it silently. */}
                       {releaseTypesFor(album.type).map((releaseType) => (
                         <option key={releaseType} value={releaseType}>{releaseType}</option>
                       ))}
