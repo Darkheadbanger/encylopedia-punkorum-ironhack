@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bandsAPI, upstreamAPI, authAPI, getAllBands } from "./api";
-import { makeBandPayload, makeBand, makeCandidate } from "../test/fixtures";
+import { bandsAPI, authAPI, getAllBands } from "./api";
+import { makeBandPayload, makeBand } from "../test/fixtures";
 import { API, server } from "../test/server";
 import { http, HttpResponse } from "msw";
 
@@ -92,40 +92,6 @@ describe("the token interceptor", () => {
     await bandsAPI.getAll();
 
     expect(seen[0].auth).toBeNull();
-  });
-});
-
-// The browser never calls MusicBrainz. It asks our own backend, which searches,
-// translates and stores — so every URL here is on our server.
-describe("upstreamAPI", () => {
-  it("searches our own backend, never musicbrainz.org", async () => {
-    const seen = recordAll();
-
-    await upstreamAPI.search("cro-mags");
-
-    expect(seen[0].url).toBe(`${API}/bands/upstream?q=cro-mags`);
-    expect(seen[0].url).not.toContain("musicbrainz.org");
-  });
-
-  it("posts the MusicBrainz id to our own /bands/import", async () => {
-    const seen = recordAll();
-
-    await upstreamAPI.import("7a2e6b55-f149-4e74-be6a-30a1b1a3e5ae");
-
-    expect(seen[0].url).toBe(`${API}/bands/import`);
-    expect(seen[0].body).toEqual({ musicBrainzId: "7a2e6b55-f149-4e74-be6a-30a1b1a3e5ae" });
-  });
-
-  it("returns candidates that already have our shape", async () => {
-    server.use(http.get(`${API}/bands/upstream`, () => HttpResponse.json([makeCandidate()])));
-
-    const { data } = await upstreamAPI.search("cro-mags");
-
-    expect(data[0]).toMatchObject({
-      name: "Cro-Mags",
-      source: "musicbrainz",
-      alreadyImported: false,
-    });
   });
 });
 

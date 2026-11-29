@@ -1,4 +1,4 @@
-import type { Band, SetBands } from "./types";
+import type { BandInterface, SetBands } from "./types";
 import {Routes, Route} from "react-router-dom"
 import HomePage from "./layouts/HomePage";
 import BandsPage from "./layouts/BandsPage";
@@ -16,7 +16,7 @@ import SearchPage from "./layouts/SearchPage";
 import Signup from "./pages/Auth/Signup";
 import PrivateRoute from "./components/PrivateRoute";
 
-function Routers({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
+function Routers({bands, setBands}: { bands: BandInterface[]; setBands: SetBands }) {
   return (
     <>
       <Routes>
@@ -27,7 +27,7 @@ function Routers({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
         <Route path="/updateBand/:updateId" element={<PrivateRoute><UpdateBand bands={bands} setBands={setBands}/></PrivateRoute>} />
         <Route path="/genres" element={<GenresPage/>} />
         <Route path="/reviews" element={<ReviewsPage bands={bands}/>} />
-        <Route path="/search" element={<SearchPage bands={bands} setBands={setBands}/>} />
+        <Route path="/search" element={<SearchPage bands={bands} />} />
         <Route path="/help" element={<HelpPage/>} />
         <Route path="/rules" element={<RulesPage/>} />
         <Route path="/store" element={<StorePage/>} />

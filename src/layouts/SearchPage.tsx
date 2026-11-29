@@ -1,10 +1,10 @@
-import type { Band, SetBands } from "../types";
+import type { BandInterface } from "../types";
 import Navbar from "../components/Navbar";
 import LoginPanel from "../pages/Auth/LoginPanel";
 import RandomInfos from "../components/RandomInfos";
 import SearchResults from "../components/SearchResults";
 
-function SearchPage({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
+function SearchPage({ bands }: { bands: BandInterface[] }) {
   return (
     <div className="header-login-panel">
       <div className="aside-container">
@@ -13,7 +13,7 @@ function SearchPage({bands, setBands}: { bands: Band[]; setBands: SetBands }) {
       </div>
       <Navbar />
       <div className="main-page">
-        <SearchResults bands={bands} setBands={setBands} />
+        <SearchResults bands={bands} />
       </div>
     </div>
   );
