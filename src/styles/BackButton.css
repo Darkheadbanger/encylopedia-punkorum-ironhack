@@ -1,0 +1,20 @@
+.back-button {
+  display: block;
+  margin-top: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text);
+  background: var(--color-panel);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  color: var(--color-ink);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}

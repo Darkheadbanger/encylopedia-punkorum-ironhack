@@ -1,6 +1,7 @@
 import { useState } from "react";
 import logoImage from "../assets/encyclopedia-punkorum-logo.png";
 import "../styles/Navbar.css";
+import BackButton from "./BackButton";
 import { Link, useNavigate } from "react-router-dom";
 import {
   DEFAULT_CATEGORY,
@@ -16,8 +17,6 @@ function Navbar() {
   const [selectSearch, setSelectSearch] = useState<string>(DEFAULT_CATEGORY);
   const [term, setTerm] = useState("");
 
-  // The placeholder used to print the raw key — "Select the bands", "Select the
-  // labels" — instead of the label shown in the dropdown.
   const placeholderFor = (value: string) => {
     if (value === GOOGLE) return "Search Google for a punk band";
     return "Search by " + (isSearchCategory(value) ? SEARCH_CATEGORIES[value].label : "name");
@@ -27,18 +26,13 @@ function Navbar() {
     setSelectSearch(event.target.value);
   };
 
-  // preventDefault stops the browser from reloading the whole app; the router
-  // takes it from there. An empty term goes nowhere: /search?q= searches nothing.
-  //
-  // The chosen category travels with the term. It used to be dropped here, so
-  // every option searched band names and the dropdown was decoration.
+  // preventDefault stops the page reload; the term and the category go in the URL.
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const query = term.trim();
     if (!query) return;
 
-    // Google is not one of our categories: it leaves the site, in a new tab so
-    // the encyclopedia stays where it was.
+    // Google opens in a new tab.
     if (selectSearch === GOOGLE) {
       window.open(
         `https://www.google.com/search?q=${encodeURIComponent(`${query} punk band`)}`,
@@ -55,6 +49,7 @@ function Navbar() {
     <>
       <div className="punk-archive-logo">
         <Link to="/" ><img src={logoImage} alt="Encyclopedia Punkorum logo" /></Link>
+        <BackButton />
       </div>
       <div className="info-container">
         <form className="search-container" onSubmit={handleSearchSubmit}>
@@ -68,8 +63,6 @@ function Navbar() {
               onChange={(event) => setTerm(event.target.value)}
               placeholder={placeholderFor(selectSearch)}
             />
-            {/* "Songs Title" is gone: we hold no songs, and an option that can
-                only ever return nothing is the same lie in another place. */}
             <select value={selectSearch} onChange={handleSelect} aria-label="Search category">
               {Object.entries(SEARCH_CATEGORIES).map(([value, { label }]) => (
                 <option key={value} value={value}>{label}</option>
