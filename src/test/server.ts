@@ -15,6 +15,8 @@ import type { JsonBodyType } from "msw";
 import type { Band, Review } from "../types";
 import { makeBand } from "./fixtures";
 import { LOCAL_SERVER_URL } from "../services/api";
+import { httpError } from "../httpError";
+import { httpSuccess } from "../httpSuccess";
 
 /** The very address api.ts builds its URLs from — imported, not repeated, so a
  *  different VITE_LOCAL_SERVER_URL moves the tests with the app instead of
@@ -40,14 +42,14 @@ export const answers = (path: string, body: JsonBodyType) =>
 
 /** The server accepts this POST and answers with `body` (201, like ours). */
 export const accepts = (path: string, body: JsonBodyType) =>
-  server.use(http.post(`${API}${path}`, () => HttpResponse.json(body, { status: 201 })));
+  server.use(http.post(`${API}${path}`, () => HttpResponse.json(body, { status: httpSuccess.Created })));
 
 /** The server refuses, with its own message — which is what the forms show. */
 export const refuses = (
   method: "get" | "post" | "put" | "delete",
   path: string,
   error: string,
-  status = 400,
+  status: number = httpError.BadRequest,
 ) => server.use(http[method](`${API}${path}`, () => HttpResponse.json({ error }, { status })));
 
 /** The server is unreachable: no response at all, as when it is not running. */
